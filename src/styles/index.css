@@ -1,0 +1,9 @@
+@import "tailwindcss";
+@theme {
+  --color-asphalt: #15181c; --color-lane: #1d2127; --color-kerb: #30363f;
+  --color-paint: #eef0f2; --color-muted: #98a1ad; --color-signal: #ffc531; --color-over: #ff6b6b;
+  --font-sans: "Bahnschrift", "DIN Alternate", "Roboto Condensed", system-ui, sans-serif;
+}
+body { @apply bg-asphalt text-paint font-sans antialiased; }
+:focus-visible { outline: 2px solid var(--color-signal); outline-offset: 2px; }
+.lane-line { height: 2px; background: repeating-linear-gradient(90deg, var(--color-signal) 0 24px, transparent 24px 40px); }
