@@ -24,7 +24,13 @@ export default function Calibration() {
   const distance = ends[0] && ends[1] ? Math.hypot(ends[0][0] - ends[1][0], ends[0][1] - ends[1][1]) : null;
   const mismatch = saved && size && Math.abs(saved.aspect - size.w / size.h) > 0.01;
 
+  const locate = (e: MouseEvent<Element>, svg: SVGSVGElement): Point => {
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM()!.inverse());
+    return [Math.min(Math.max(p.x, 0), size!.w) / size!.w, Math.min(Math.max(p.y, 0), size!.h) / size!.w];
+  };
+
   function click(e: MouseEvent<SVGSVGElement>) {
+    if ((e.target as Element).hasAttribute('data-handle')) return;
     const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(e.currentTarget.getScreenCTM()!.inverse());
     if (p.x < 0 || p.y < 0 || p.x > size!.w || p.y > size!.h) return;
     const point: Point = [p.x / size!.w, p.y / size!.w];
@@ -42,7 +48,7 @@ export default function Calibration() {
 
   return (
     <div className="space-y-4">
-      <p className="text-muted">Click four road points in order: far left, far right, near right, near left.</p>
+      <p className="text-muted">Click four road points in order: far left, far right, near right, near left. Drag a point to adjust it.</p>
       <label className={`${button} inline-block cursor-pointer focus-within:border-signal`}>
         Choose video
         <input type="file" accept="video/*" className="sr-only" onChange={e => {
@@ -59,12 +65,19 @@ export default function Calibration() {
           }}
           onError={() => { setSrc(''); setMessage('This video could not be decoded.'); }} />
         {size && <svg viewBox={`0 0 ${size.w} ${size.h}`} onClick={click} role="img" aria-label="Calibration points"
-          className="absolute inset-0 size-full cursor-crosshair">
+          className="absolute inset-0 size-full cursor-crosshair touch-none">
           {points.length > 1 && <polygon points={points.map(px).join(' ')} fill="#ffc53122" stroke="#ffc531" strokeWidth={size.w / 400} />}
           {probe.length === 2 && <polyline points={probe.map(px).join(' ')} stroke="#fff" strokeWidth={size.w / 400} />}
           {[...points, ...probe].map((p, i) => <g key={i} transform={`translate(${px(p)})`}>
             <circle r={size.w / 150} fill={i < points.length ? '#ffc531' : '#fff'} />
-            {i < points.length && <text y={-size.w / 80} fill="#fff" fontSize={size.w / 35} textAnchor="middle">{i + 1}</text>}
+            {i < points.length && <text y={-size.w / 80} fill="#fff" fontSize={size.w / 22} textAnchor="middle">{i + 1}</text>}
+            {i < points.length && <circle data-handle r={size.w / 22} fill="transparent" className="cursor-move"
+              onPointerDown={e => e.currentTarget.setPointerCapture(e.pointerId)}
+              onPointerMove={e => {
+                if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
+                const next = locate(e, e.currentTarget.ownerSVGElement!);
+                setPoints(all => all.map((q, j) => j === i ? next : q));
+              }} />}
           </g>)}
         </svg>}
       </div>}

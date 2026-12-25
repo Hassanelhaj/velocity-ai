@@ -33,6 +33,10 @@ export default function Records() {
       <div className="flex flex-wrap gap-2">
         <input className="rounded-md border border-kerb bg-lane px-3 py-2" placeholder="Search type, #ID, violation" aria-label="Search records"
           value={query} onChange={e => { setQuery(e.target.value); setPage(0); }} />
+        <select aria-label="Sort records" className={`${button} md:hidden`} value={sort.key} onChange={e => setSort({ key: e.target.value as keyof VehicleRecord, dir: -1 })}>
+          <option value="session">Newest first</option>
+          {columns.map(([key, label]) => <option key={key} value={key}>Sort: {label}</option>)}
+        </select>
         <button className={button} disabled={!rows.length} onClick={download}>Export CSV</button>
         <button className={button} disabled={!records.length} onClick={async () => {
           if (!confirming) return setConfirming(true);
@@ -40,12 +44,12 @@ export default function Records() {
         }}>{confirming ? 'Confirm: delete all records' : 'Clear records'}</button>
       </div>
       <div className="overflow-x-auto">
-        <table className="w-full text-left text-sm tabular-nums [&_td]:p-2 [&_th]:p-2">
+        <table className="stack w-full text-left text-sm tabular-nums [&_td]:p-2 [&_th]:p-2">
           <thead><tr>{columns.map(([key, label]) => <th key={key}>
             <button className="text-muted hover:text-paint" onClick={() => setSort({ key, dir: sort.key === key && sort.dir === 1 ? -1 : 1 })}>{label}</button>
           </th>)}</tr></thead>
           <tbody>{rows.slice(at * 10, at * 10 + 10).map(r => <tr key={r.key} className={`border-t border-kerb ${r.violation ? 'text-over' : ''}`}>
-            {columns.map(([key]) => <td key={key}>{key === 'id'
+            {columns.map(([key, name]) => <td key={key} data-label={name}>{key === 'id'
               ? <button className="underline" onClick={() => setSelected(r)} aria-label={`History of vehicle ${r.id}`}>{r.id}</button>
               : show(r[key])}</td>)}
           </tr>)}</tbody>

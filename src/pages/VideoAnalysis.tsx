@@ -37,18 +37,7 @@ export default function VideoAnalysis() {
       </label>
       {error && <p role="alert" className="text-signal">{error}</p>}
       {src && <>
-        <Detector key={src} video={video} active speeds>
-          <video ref={video} src={src} muted playsInline preload="auto" className="block max-h-[60vh] w-full rounded-lg bg-black"
-          onLoadedMetadata={e => {
-            const v = e.currentTarget;
-            v.playbackRate = rate;
-            if (!v.videoWidth) return fail();
-            setMeta({ duration: v.duration, size: `${v.videoWidth} × ${v.videoHeight}` });
-          }}
-          onTimeUpdate={e => setTime(e.currentTarget.currentTime)}
-          onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onError={fail} />
-        </Detector>
-        {meta && <>
+        <Detector key={src} video={video} active speeds controls={meta && <>
           <progress aria-label="Playback progress" className="h-2 w-full accent-signal" value={time} max={meta.duration || 1} />
           <div className="flex flex-wrap items-center gap-2">
             <button className={button} onClick={() => playing ? video.current?.pause() : video.current?.play().catch(fail)}>
@@ -59,9 +48,19 @@ export default function VideoAnalysis() {
               onChange={e => { const r = Number(e.target.value); setRate(r); video.current!.playbackRate = r; }}>
               {[0.25, 0.5, 1, 1.5, 2].map(r => <option key={r} value={r}>{r}×</option>)}
             </select>
-            <p className="ml-auto text-sm text-muted tabular-nums">{clock(time)} / {clock(meta.duration)}, {meta.size}</p>
+            <p className="w-full text-sm sm:ml-auto sm:w-auto text-muted tabular-nums">{clock(time)} / {clock(meta.duration)}, {meta.size}</p>
           </div>
-        </>}
+        </>}>
+          <video ref={video} src={src} muted playsInline preload="auto" className="block max-h-[60vh] w-full rounded-lg bg-black"
+          onLoadedMetadata={e => {
+            const v = e.currentTarget;
+            v.playbackRate = rate;
+            if (!v.videoWidth) return fail();
+            setMeta({ duration: v.duration, size: `${v.videoWidth} × ${v.videoHeight}` });
+          }}
+          onTimeUpdate={e => setTime(e.currentTarget.currentTime)}
+          onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onError={fail} />
+        </Detector>
       </>}
     </div>
   );

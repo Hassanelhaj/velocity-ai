@@ -18,7 +18,9 @@ export function annotate(canvas: HTMLCanvasElement, frame: ImageBitmap, tracks: 
   const ctx = canvas.getContext('2d')!;
   ctx.drawImage(frame, 0, 0);
   frame.close();
-  const size = Math.max(12, canvas.width / 60);
+  // Keep labels at least 11 CSS px when the frame is scaled down on a small screen.
+  const scale = canvas.clientWidth ? canvas.width / canvas.clientWidth : 1;
+  const size = Math.max(12, canvas.width / 60, 11 * scale);
   ctx.font = `${size}px sans-serif`; ctx.lineWidth = size / 6; ctx.textBaseline = 'top';
   if (layers.zone && zone) {
     const pts = zone.map(([x, y]) => [x * canvas.width, y * canvas.width]);

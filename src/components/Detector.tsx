@@ -14,9 +14,9 @@ import { button } from './ui';
 import { loadPerf } from '../services/storage/perf';
 import type { Track } from '../types';
 
-interface Props { video: RefObject<HTMLVideoElement | null>; active: boolean; children: ReactNode; speeds?: boolean }
+interface Props { video: RefObject<HTMLVideoElement | null>; active: boolean; children: ReactNode; speeds?: boolean; controls?: ReactNode }
 
-export default function Detector({ video, active, children, speeds = false }: Props) {
+export default function Detector({ video, active, children, speeds = false, controls }: Props) {
   const ready = useModel().status === 'ready';
   const canvas = useRef<HTMLCanvasElement>(null);
   const [enabled, setEnabled] = useState(false);
@@ -94,8 +94,9 @@ export default function Detector({ video, active, children, speeds = false }: Pr
         {/* Shows the exact analyzed frame, so boxes never drift from vehicles. */}
         <canvas ref={canvas} className={`pointer-events-none absolute inset-0 size-full object-contain ${running && stats ? '' : 'hidden'}`} />
       </div>
+      {controls}
       <div className="flex flex-wrap items-center gap-4">
-        <label className="flex items-center gap-2">
+        <label className="flex min-h-11 items-center gap-2">
           <input type="checkbox" className="size-4 accent-signal" checked={enabled} disabled={!ready}
             onChange={e => { setError(''); setEnabled(e.target.checked); }} />
           Detect vehicles
@@ -106,7 +107,7 @@ export default function Detector({ video, active, children, speeds = false }: Pr
             onChange={e => setThreshold(Number(e.target.value))} />
         </label>
       </div>
-      <fieldset className="flex flex-wrap gap-3 text-sm">
+      <fieldset className="flex flex-wrap gap-x-4 text-sm [&_label]:min-h-10">
         <legend className="sr-only">Overlay layers</legend>
         {(Object.keys(LAYERS) as (keyof Layers)[]).map(k => <label key={k} className="flex items-center gap-1">
           <input type="checkbox" className="accent-signal" checked={layers[k]} onChange={e => setLayers({ ...layers, [k]: e.target.checked })} />{LAYERS[k]}

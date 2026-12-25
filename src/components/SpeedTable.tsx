@@ -20,16 +20,16 @@ export default function SpeedTable({ tracks, limits }: { tracks: Track[]; limits
         </select>
       </div>
       <div className="overflow-x-auto">
-        <table className="w-full text-left text-sm tabular-nums [&_td]:p-2 [&_th]:p-2">
+        <table className="stack w-full text-left text-sm tabular-nums [&_td]:p-2 [&_th]:p-2">
           <thead className="text-muted"><tr>{['ID', 'Type', 'Speed', 'Limit', 'Excess', 'Status'].map(h => <th key={h}>{h}</th>)}</tr></thead>
           <tbody>{rows.map(k => {
             const limit = k.violation?.limit ?? limits.limit;
             const kmh = k.violation?.kmh ?? k.lastKmh;
             return <tr key={k.id} className={`border-t border-kerb ${k.violation ? 'text-over' : ''}`}>
-              <td>{k.id}</td><td>{k.vehicleClass}</td>
-              <td>{kmh === undefined ? '–' : Math.round(kmh)}</td><td>{limit}</td>
-              <td>{k.violation ? Math.round(k.violation.kmh - limit) : '–'}</td>
-              <td>{STATUS_LABEL[k.status ?? 'insufficient']}</td>
+              <td data-label="ID">{k.id}</td><td data-label="Type">{k.vehicleClass}</td>
+              <td data-label="Speed">{kmh === undefined ? '–' : Math.round(kmh)}</td><td data-label="Limit">{limit}</td>
+              <td data-label="Excess">{k.violation ? Math.round(k.violation.kmh - limit) : '–'}</td>
+              <td data-label="Status">{STATUS_LABEL[k.status ?? 'insufficient']}</td>
             </tr>;
           })}</tbody>
         </table>
